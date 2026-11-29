@@ -1,5 +1,5 @@
 window.RELEASES = {
-  "updated": "2026-11-23T23:56:33Z",
+  "updated": "2026-11-29T16:19:27Z",
   "releases": {
     "AppSweep": {
       "version": "1.1",
@@ -184,6 +184,14 @@ window.RELEASES = {
       "download": "https://github.com/f4h4dl4tif/Platewise/releases/download/v1.1/Platewise-1.1.dmg",
       "file": "Platewise-1.1.dmg",
       "size": 2028104
+    },
+    "TubeDrop": {
+      "version": "1.0.0",
+      "date": "2026-11-29T16:19:08Z",
+      "url": "https://github.com/f4h4dl4tif/TubeDrop/releases/tag/v1.0.0",
+      "download": "https://github.com/f4h4dl4tif/TubeDrop/releases/download/v1.0.0/TubeDrop-1.0.0.zip",
+      "file": "TubeDrop-1.0.0.zip",
+      "size": 159930
     },
     "WorkbenchSuite": {
       "version": "1.1.3",

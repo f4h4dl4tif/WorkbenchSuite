@@ -261,6 +261,17 @@
       "minOS": "14",
       "tagline": "Snap a dish, get the recipe, plan the week.",
       "description": "A meal planner where Apple Intelligence identifies a photographed dish on-device and writes the full recipe, nutrition and allergy notes."
+    },
+    {
+      "id": "tubedrop",
+      "name": "TubeDrop",
+      "repo": "TubeDrop",
+      "app": "TubeDrop.app",
+      "bundleId": "app.tubedrop.launcher",
+      "category": "Productivity",
+      "minOS": "11",
+      "tagline": "Your personal social media manager.",
+      "description": "Upload, schedule and manage YouTube videos with reusable presets, from a one-screen app or by asking Claude. Your sign-in and presets stay on your Mac."
     }
   ]
 }

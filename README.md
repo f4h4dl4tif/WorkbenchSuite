@@ -30,6 +30,7 @@ Download the latest **Workbench** from [Releases](../../releases/latest). The `.
 | [Tickdesk](../../../Tickdesk) | Flip, LCD, minimal and analog desktop clocks | Productivity |
 | [Hearth](../../../Hearth) | A cozy, local-first personal dashboard | Productivity |
 | [HobbyAtlas](../../../HobbyAtlas) | A project manager built for hobbies | Productivity |
+| [TubeDrop](../../../TubeDrop) | Your personal social media manager for YouTube | Productivity |
 | [Kalam](../../../Kalam) | A quiet daily journal | Life & Creativity |
 | [DreamAtlas](../../../DreamAtlas) | A private dream journal and pattern explorer | Life & Creativity |
 | [Readscape](../../../Readscape) | Visual reading intelligence for your bookshelf | Life & Creativity |
