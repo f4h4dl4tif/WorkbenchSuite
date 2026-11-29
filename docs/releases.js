@@ -1,5 +1,5 @@
 window.RELEASES = {
-  "updated": "2026-11-29T16:19:27Z",
+  "updated": "2026-11-29T16:27:59Z",
   "releases": {
     "AppSweep": {
       "version": "1.1",
@@ -194,12 +194,12 @@ window.RELEASES = {
       "size": 159930
     },
     "WorkbenchSuite": {
-      "version": "1.1.3",
-      "date": "2026-11-23T23:56:26Z",
-      "url": "https://github.com/f4h4dl4tif/WorkbenchSuite/releases/tag/v1.1.3",
-      "download": "https://github.com/f4h4dl4tif/WorkbenchSuite/releases/download/v1.1.3/Workbench-1.1.3.dmg",
-      "file": "Workbench-1.1.3.dmg",
-      "size": 1479979
+      "version": "1.1.4",
+      "date": "2026-11-29T16:27:42Z",
+      "url": "https://github.com/f4h4dl4tif/WorkbenchSuite/releases/tag/v1.1.4",
+      "download": "https://github.com/f4h4dl4tif/WorkbenchSuite/releases/download/v1.1.4/Workbench-1.1.4.dmg",
+      "file": "Workbench-1.1.4.dmg",
+      "size": 1489775
     }
   }
 };
