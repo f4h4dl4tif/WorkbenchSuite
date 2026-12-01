@@ -263,6 +263,17 @@ window.CATALOG = {
       "description": "A meal planner where Apple Intelligence identifies a photographed dish on-device and writes the full recipe, nutrition and allergy notes."
     },
     {
+      "id": "wheelhouse",
+      "name": "Wheelhouse",
+      "repo": "Wheelhouse",
+      "app": "Wheelhouse.app",
+      "bundleId": "app.wheelhouse.wheelhouse",
+      "category": "Life & Creativity",
+      "minOS": "12",
+      "tagline": "An offline click-wheel music player.",
+      "description": "Browse and play your music with a click wheel, in eight interface generations inspired by classic music players. It indexes your files in place, works fully offline, and can also play your Apple Music library through the Music app. Also available for Windows."
+    },
+    {
       "id": "tubedrop",
       "name": "TubeDrop",
       "repo": "TubeDrop",

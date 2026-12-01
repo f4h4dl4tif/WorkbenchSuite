@@ -1,5 +1,5 @@
 window.RELEASES = {
-  "updated": "2026-11-29T16:27:59Z",
+  "updated": "2026-12-01T11:17:33Z",
   "releases": {
     "AppSweep": {
       "version": "1.1",
@@ -184,6 +184,14 @@ window.RELEASES = {
       "download": "https://github.com/f4h4dl4tif/Platewise/releases/download/v1.1/Platewise-1.1.dmg",
       "file": "Platewise-1.1.dmg",
       "size": 2028104
+    },
+    "Wheelhouse": {
+      "version": "1.0.0",
+      "date": "2026-12-01T11:16:48Z",
+      "url": "https://github.com/f4h4dl4tif/Wheelhouse/releases/tag/v1.0.0",
+      "download": "https://github.com/f4h4dl4tif/Wheelhouse/releases/download/v1.0.0/Wheelhouse-1.0.0-macOS.zip",
+      "file": "Wheelhouse-1.0.0-macOS.zip",
+      "size": 29506803
     },
     "TubeDrop": {
       "version": "1.0.0",

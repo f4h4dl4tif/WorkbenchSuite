@@ -36,6 +36,7 @@ Download the latest **Workbench** from [Releases](../../releases/latest). The `.
 | [Readscape](../../../Readscape) | Visual reading intelligence for your bookshelf | Life & Creativity |
 | [RecipeCanvas](../../../RecipeCanvas) | A studio for recipes and cooking experiments | Life & Creativity |
 | [Platewise](../../../Platewise) | Snap a dish, get the recipe, plan the week | Life & Creativity |
+| [Wheelhouse](../../../Wheelhouse) | An offline click-wheel music player (also on Windows) | Life & Creativity |
 
 ## What's in this repo
 
