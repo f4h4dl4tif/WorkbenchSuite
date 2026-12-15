@@ -1,5 +1,5 @@
 window.RELEASES = {
-  "updated": "2026-12-02T15:05:42Z",
+  "updated": "2026-12-15T11:59:11Z",
   "releases": {
     "AppSweep": {
       "version": "1.1",
@@ -186,12 +186,12 @@ window.RELEASES = {
       "size": 2028104
     },
     "Wheelhouse": {
-      "version": "1.0.1",
-      "date": "2026-12-01T19:42:29Z",
-      "url": "https://github.com/f4h4dl4tif/Wheelhouse/releases/tag/v1.0.1",
-      "download": "https://github.com/f4h4dl4tif/Wheelhouse/releases/download/v1.0.1/Wheelhouse-1.0.1-macOS.zip",
-      "file": "Wheelhouse-1.0.1-macOS.zip",
-      "size": 31008547
+      "version": "1.0.2",
+      "date": "2026-12-14T21:11:08Z",
+      "url": "https://github.com/f4h4dl4tif/Wheelhouse/releases/tag/v1.0.2",
+      "download": "https://github.com/f4h4dl4tif/Wheelhouse/releases/download/v1.0.2/Wheelhouse-1.0.2-macOS.zip",
+      "file": "Wheelhouse-1.0.2-macOS.zip",
+      "size": 31152242
     },
     "TubeDrop": {
       "version": "1.0.0",
