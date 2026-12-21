@@ -185,14 +185,6 @@ window.RELEASES = {
       "file": "Platewise-1.1.dmg",
       "size": 2028104
     },
-    "Wheelhouse": {
-      "version": "1.0.2",
-      "date": "2026-12-14T21:11:08Z",
-      "url": "https://github.com/f4h4dl4tif/Wheelhouse/releases/tag/v1.0.2",
-      "download": "https://github.com/f4h4dl4tif/Wheelhouse/releases/download/v1.0.2/Wheelhouse-1.0.2-macOS.zip",
-      "file": "Wheelhouse-1.0.2-macOS.zip",
-      "size": 31152242
-    },
     "TubeDrop": {
       "version": "1.0.0",
       "date": "2026-11-29T16:19:08Z",
