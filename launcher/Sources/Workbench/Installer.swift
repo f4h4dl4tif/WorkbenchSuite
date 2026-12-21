@@ -7,11 +7,12 @@ enum Installer {
     enum Outcome { case installed(URL), handedToInstaller }
 
     enum Failure: LocalizedError {
-        case noAsset, appNotFound(String), command(String), cancelled(String), blockedByMacOS(String)
+        case noAsset, appNotFound(String), command(String), cancelled(String), blockedByMacOS(String), finderNotAllowed(String)
         var errorDescription: String? {
             switch self {
             case .cancelled(let name): return "\(name) wasn't changed because the password request was cancelled."
             case .blockedByMacOS(let name): return "macOS blocked Workbench from changing \(name). Allow Workbench under System Settings › Privacy & Security › App Management, then try again."
+            case .finderNotAllowed(let name): return "Workbench needs Finder's help to change \(name). Allow Workbench to control Finder under System Settings › Privacy & Security › Automation, then try again."
             case .noAsset: return "This release has no macOS download."
             case .appNotFound(let name): return "Couldn't find \(name) inside the download."
             case .command(let message): return message
@@ -64,7 +65,7 @@ enum Installer {
     }
 
     /// Copies the app into place, replacing an older copy. Quits the running copy first.
-    private static func place(_ source: URL, named name: String, bundleId: String, in location: URL) throws -> URL {
+    static func place(_ source: URL, named name: String, bundleId: String, in location: URL) throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: location, withIntermediateDirectories: true)
         let destination = location.appendingPathComponent(name)
@@ -73,11 +74,7 @@ enum Installer {
         // like Tickdesk and Calendesk) deliberately ignore a normal Quit, so fall back to a force quit.
         let wasRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: bundleId).isEmpty
         if wasRunning {
-            for running in NSRunningApplication.runningApplications(withBundleIdentifier: bundleId) { running.terminate() }
-            if !waitUntilQuit(bundleId, seconds: 4) {
-                for running in NSRunningApplication.runningApplications(withBundleIdentifier: bundleId) { running.forceTerminate() }
-                _ = waitUntilQuit(bundleId, seconds: 4)
-            }
+            quit(bundleId)
         }
 
         // Swap in the new copy without ever leaving a half-deleted app behind: copy the new app next
@@ -88,6 +85,7 @@ enum Installer {
         try? fm.removeItem(at: staging)
         try? fm.removeItem(at: previous)
         let hadOld = fm.fileExists(atPath: destination.path)
+        let appName = (name as NSString).deletingPathExtension
         do {
             do {
                 try run("/usr/bin/ditto", [source.path, staging.path])
@@ -96,26 +94,34 @@ enum Installer {
                 throw error
             }
             do {
-                if hadOld { try fm.moveItem(at: destination, to: previous) }
-                try fm.moveItem(at: staging, to: destination)
+                // An old copy that isn't yours could be renamed but not deleted, so Finder bins it first.
+                if hadOld, Permission.belongsToAnotherUser(destination) {
+                    try swapWithFinder(staging: staging, destination: destination, appName: appName)
+                } else {
+                    do {
+                        if hadOld { try fm.moveItem(at: destination, to: previous) }
+                        try fm.moveItem(at: staging, to: destination)
+                    } catch where hadOld && fm.fileExists(atPath: destination.path) && Permission.kind(of: error) != .other {
+                        try swapWithFinder(staging: staging, destination: destination, appName: appName)
+                    }
+                }
             } catch {
-                if hadOld, !fm.fileExists(atPath: destination.path) { try? fm.moveItem(at: previous, to: destination) }
+                if hadOld, !fm.fileExists(atPath: destination.path), fm.fileExists(atPath: previous.path) { try? fm.moveItem(at: previous, to: destination) }
                 try? fm.removeItem(at: staging)
                 throw error
             }
         } catch where Permission.kind(of: error) == .needsAdmin {
-            // The folder or the old copy belongs to another user (apps installed from a .pkg are owned by
-            // root). Ask for an administrator password, for this one app only, and do the swap that way.
+            // You can't write to the folder (a standard account). Ask for an administrator password, for this
+            // one app only, and do the swap that way.
             try Permission.replaceAsAdmin(source: source, destination: destination, previous: previous,
                                           appName: (name as NSString).deletingPathExtension, folder: location)
         } catch where Permission.kind(of: error) == .blockedByMacOS {
             throw Failure.blockedByMacOS((name as NSString).deletingPathExtension)
         }
         if hadOld, fm.fileExists(atPath: previous.path), (try? fm.removeItem(at: previous)) == nil {
-            // The old copy belongs to root (installed from a .pkg). The new one is already in place, so
-            // ask once to clear the old one away; if that's declined, put it in the Bin if possible.
-            do { try Permission.removeAsAdmin(previous, reason: "remove the previous version of \((name as NSString).deletingPathExtension)") }
-            catch { try? fm.trashItem(at: previous, resultingItemURL: nil) }
+            // Something inside the old copy belongs to another user. The new one is already in place, so just
+            // put the old one in the Bin.
+            try? fm.trashItem(at: previous, resultingItemURL: nil)
         }
         // Downloads made by the launcher aren't quarantined, but clear it in case the archive carried it.
         _ = try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", destination.path])
@@ -126,6 +132,23 @@ enum Installer {
             NSWorkspace.shared.openApplication(at: destination, configuration: config) { _, _ in }
         }
         return destination
+    }
+
+    /// Has Finder bin the old copy, then renames the new one into place. Puts the old one back if that fails.
+    private static func swapWithFinder(staging: URL, destination: URL, appName: String) throws {
+        let binned = try Permission.trashWithFinder(destination, appName: appName)
+        do { try FileManager.default.moveItem(at: staging, to: destination) }
+        catch {
+            if let binned { try? Permission.putBackWithFinder(binned, to: destination, appName: appName) }
+            throw error
+        }
+    }
+
+    static func quit(_ bundleId: String) {
+        for running in NSRunningApplication.runningApplications(withBundleIdentifier: bundleId) { running.terminate() }
+        guard !waitUntilQuit(bundleId, seconds: 4) else { return }
+        for running in NSRunningApplication.runningApplications(withBundleIdentifier: bundleId) { running.forceTerminate() }
+        _ = waitUntilQuit(bundleId, seconds: 4)
     }
 
     private static func waitUntilQuit(_ bundleId: String, seconds: TimeInterval) -> Bool {

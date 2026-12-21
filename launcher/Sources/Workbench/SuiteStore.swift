@@ -359,24 +359,18 @@ final class SuiteStore: ObservableObject {
     func uninstall(_ app: SuiteApp) {
         guard let url = installed[app.id]?.url else { return }
         for running in NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleId) { running.terminate() }
-        do {
-            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
-            scanInstalled()
-        } catch where Permission.kind(of: error) == .needsAdmin {
-            // Owned by root (installed from a .pkg): ask for a password to move just this app to the Bin.
-            Task.detached { [weak self] in
-                do {
-                    try Permission.trashAsAdmin(url, appName: app.name)
-                    await MainActor.run { self?.scanInstalled() }
-                } catch {
-                    await MainActor.run { self?.alert = "\(app.name) wasn't moved to the Bin: \(error.localizedDescription)" }
-                }
+        // Finder won't bin an app that is still open, so give it a moment to quit. Off the main thread:
+        // Finder may be showing its password prompt for a while.
+        Task.detached { [weak self] in
+            var message: String?
+            Installer.quit(app.bundleId)
+            do { try Permission.moveToBin(url, appName: app.name) }
+            catch let failure as Installer.Failure { message = failure.localizedDescription }
+            catch { message = "Couldn't move \(app.name) to the Bin: \(error.localizedDescription)" }
+            await MainActor.run { [weak self, message] in
+                self?.scanInstalled()
+                if let message { self?.alert = message }
             }
-        } catch where Permission.kind(of: error) == .blockedByMacOS {
-            needsAppManagement = true
-            alert = Installer.Failure.blockedByMacOS(app.name).localizedDescription
-        } catch {
-            alert = "Couldn't move \(app.name) to the Bin: \(error.localizedDescription)"
         }
     }
 

@@ -2,12 +2,13 @@ import AppKit
 import Foundation
 
 /// Handles the cases where Workbench (running as you) isn't allowed to replace or delete an app:
-/// - The app or its folder belongs to another user. Apps installed from a .pkg are owned by root, and
-///   standard (non-admin) accounts can't write to /Applications. Workbench asks for an administrator
-///   password with the standard macOS dialog and runs a fixed command for that one app path only.
-///   The new copy is then handed back to you, so later updates won't need a password.
-/// - macOS itself refuses ("Operation not permitted"): App Management privacy protection or a locked
-///   file. A password can't override that, so Workbench points you to System Settings instead.
+/// - The app belongs to another user (apps installed from a .pkg are owned by root), or macOS's App
+///   Management protection refuses. App Management blocks even commands run with an administrator's
+///   password, but not Finder, so Workbench has Finder move the old app to the Bin. The new copy
+///   belongs to you, so later updates won't need a password.
+/// - You can't write to the folder itself (standard accounts and /Applications). Workbench asks for an
+///   administrator password with the standard macOS dialog and runs a fixed command for that one app.
+/// - If macOS still refuses ("Operation not permitted"), Workbench points you to System Settings.
 enum Permission {
     enum Kind { case needsAdmin, blockedByMacOS, other }
 
@@ -46,23 +47,71 @@ enum Permission {
         try runAsAdmin(script, prompt: "Workbench needs your password to update \(appName) in \(folder.path).", appName: appName)
     }
 
-    /// Delete one app bundle (the old copy left beside the new one) as administrator.
-    static func removeAsAdmin(_ url: URL, reason: String) throws {
-        guard url.lastPathComponent.hasSuffix(".app") || url.lastPathComponent.hasSuffix(".workbench-old") else { return }
-        try runAsAdmin("/bin/rm -rf \(q(url.path))", prompt: "Workbench needs your password to \(reason).",
-                       appName: url.deletingPathExtension().lastPathComponent)
+    /// Moves an app to the Bin, with Finder's help if Workbench isn't allowed to.
+    static func moveToBin(_ url: URL, appName: String) throws {
+        if !belongsToAnotherUser(url) {
+            do { try FileManager.default.trashItem(at: url, resultingItemURL: nil); return }
+            catch where kind(of: error) == .other { throw error }
+            catch {}
+        }
+        try trashWithFinder(url, appName: appName)
     }
 
-    /// Move one app to your Bin as administrator (for apps owned by root), handing it back to you.
-    static func trashAsAdmin(_ url: URL, appName: String) throws {
-        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash", isDirectory: true)
-        var target = trash.appendingPathComponent(url.lastPathComponent)
-        if FileManager.default.fileExists(atPath: target.path) {
-            let stamp = Date().formatted(.iso8601.dateSeparator(.dash).timeSeparator(.omitted)).replacingOccurrences(of: ":", with: "")
-            target = trash.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent) \(stamp).app")
+    // MARK: Finder
+
+    /// True when `url` belongs to someone else (root, for apps installed from a .pkg or the App Store).
+    static func belongsToAnotherUser(_ url: URL) -> Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["WORKBENCH_TEST_FORCE_FINDER"] == "1" { return true }
+        #endif
+        var s = stat()
+        return lstat(url.path, &s) == 0 && s.st_uid != getuid()
+    }
+
+    static func exists(_ url: URL) -> Bool { var s = stat(); return lstat(url.path, &s) == 0 }
+
+    /// Has Finder move one app to the Bin. Finder shows its own password prompt when one is needed.
+    /// Returns where the app went, if Finder said. Success means the app is really gone.
+    @discardableResult
+    static func trashWithFinder(_ url: URL, appName: String) throws -> URL? {
+        // The path is passed as an argument and named by text, so odd characters are safe and macOS doesn't
+        // check Workbench's own right to change the app.
+        let out = try finder(["on run argv",
+                              "set p to (POSIX file (item 1 of argv)) as text",
+                              "with timeout of 900 seconds",
+                              "tell application \"Finder\" to return URL of (delete item p)",
+                              "end timeout",
+                              "end run"], [url.path], appName: appName)
+        guard !exists(url) else { throw Installer.Failure.command("Finder couldn't move \(appName) to the Bin.") }
+        return URL(string: out.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// Moves an app Finder put in the Bin back to where it was.
+    static func putBackWithFinder(_ item: URL, to destination: URL, appName: String) throws {
+        // Finder renames an app whose name is already taken in the Bin, so give it its own name back afterwards.
+        let returned = destination.deletingLastPathComponent().appendingPathComponent(item.lastPathComponent)
+        guard !exists(destination), !exists(returned) else {
+            throw Installer.Failure.command("\(appName)'s previous version is in the Bin.")
         }
-        let script = "/bin/mv \(q(url.path)) \(q(target.path)) && /usr/sbin/chown -R \(getuid()):\(getgid()) \(q(target.path))"
-        try runAsAdmin(script, prompt: "Workbench needs your password to move \(appName) to the Bin.", appName: appName)
+        try finder(["on run argv",
+                    "set a to (POSIX file (item 1 of argv)) as text",
+                    "set b to (POSIX file (item 2 of argv)) as text",
+                    "with timeout of 900 seconds",
+                    "tell application \"Finder\" to move item a to folder b",
+                    "end timeout",
+                    "end run"], [item.path, destination.deletingLastPathComponent().path], appName: appName)
+        if returned.path != destination.path { try FileManager.default.moveItem(at: returned, to: destination) }
+    }
+
+    @discardableResult
+    private static func finder(_ lines: [String], _ args: [String], appName: String) throws -> String {
+        do {
+            return try Installer.run("/usr/bin/osascript", lines.flatMap { ["-e", $0] } + args)
+        } catch Installer.Failure.command(let message) where message.contains("(-128)") {
+            throw Installer.Failure.cancelled(appName)
+        } catch Installer.Failure.command(let message) where message.contains("(-1743)") {
+            throw Installer.Failure.finderNotAllowed(appName)
+        }
     }
 
     /// Runs a fixed shell command with administrator rights through the standard macOS password dialog.

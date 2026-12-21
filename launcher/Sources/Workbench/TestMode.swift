@@ -123,6 +123,23 @@ enum TestMode {
         } catch {
             check(version(dest) == before && !fm.fileExists(atPath: prev.path), "a failed admin replace restores the old app (\(version(dest) ?? "missing"))")
         }
+        // The Finder route, for real: update an app through Finder, then uninstall it. Needs WORKBENCH_TEST_FORCE_FINDER=1.
+        if ProcessInfo.processInfo.environment["WORKBENCH_TEST_FORCE_FINDER"] == "1" {
+            do {
+                try? fm.removeItem(at: dest); try fm.copyItem(at: old, to: dest)
+                _ = try Installer.place(new, named: "Glint.app", bundleId: "test.none", in: folder)
+                check(version(dest) == vNew, "Finder update puts the new version in place")
+                check((try? fm.contentsOfDirectory(atPath: folder.path)) == ["Glint.app"], "Finder update leaves nothing else behind")
+                let binned = try Permission.trashWithFinder(dest, appName: "Glint")
+                check(!Permission.exists(dest) && binned.map(Permission.exists) == true, "Finder uninstall moves the app to the Bin")
+                if let binned {
+                    try Permission.putBackWithFinder(binned, to: dest, appName: "Glint")
+                    check(Permission.exists(dest), "Finder puts a binned app back")
+                }
+                do { try Permission.trashWithFinder(folder.appendingPathComponent("none.app"), appName: "None"); check(false, "a missing app should fail") }
+                catch { check(true, "a missing app reports an error") }
+            } catch { check(false, "Finder route threw \(error)") }
+        }
         // The AppleScript used for the real password dialog must compile (checked by osacompile).
         let script = Permission.debugReplaceAppleScript(source: new, destination: dest, previous: prev)
         try? script.write(to: dir.appendingPathComponent("admin.applescript"), atomically: true, encoding: .utf8)
