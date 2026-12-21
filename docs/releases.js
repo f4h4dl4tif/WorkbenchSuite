@@ -1,5 +1,5 @@
 window.RELEASES = {
-  "updated": "2026-12-15T11:59:11Z",
+  "updated": "2026-12-21T20:08:40Z",
   "releases": {
     "AppSweep": {
       "version": "1.1",
@@ -74,12 +74,12 @@ window.RELEASES = {
       "size": 1467977
     },
     "Spyglass": {
-      "version": "1.2",
-      "date": "2026-11-23T23:05:40Z",
-      "url": "https://github.com/f4h4dl4tif/Spyglass/releases/tag/v1.2",
-      "download": "https://github.com/f4h4dl4tif/Spyglass/releases/download/v1.2/Spyglass-1.2.dmg",
-      "file": "Spyglass-1.2.dmg",
-      "size": 3807688
+      "version": "1.2.3",
+      "date": "2026-12-21T19:56:38Z",
+      "url": "https://github.com/f4h4dl4tif/Spyglass/releases/tag/v1.2.3",
+      "download": "https://github.com/f4h4dl4tif/Spyglass/releases/download/v1.2.3/Spyglass-1.2.3.dmg",
+      "file": "Spyglass-1.2.3.dmg",
+      "size": 3856986
     },
     "FolderPilot": {
       "version": "0.2.0",
